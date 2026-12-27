@@ -11,7 +11,7 @@ Add-on Home Assistant OS basé sur le projet deltrivx/AltServer. Il regroupe Alt
 5. Dans la configuration de l'add-on, définis un mot de passe fort pour le panneau AltServer.
 6. Démarre l'add-on et ouvre son interface depuis le panneau latéral Home Assistant.
 
-Le package GHCR ha-altserver-haos doit être public pour permettre son téléchargement par Home Assistant sans authentification. Le dépôt GitHub peut rester public tandis que le package GHCR demeure privé.
+Avant le premier build, crée un Personal Access Token (classic) GitHub avec le scope write:packages, puis ajoute-le dans Settings → Secrets and variables → Actions → New repository secret sous le nom GHCR_TOKEN. Ne partage jamais ce token dans une conversation. Après la première publication, rends le package GHCR ha-altserver-haos public (Package settings → Change visibility → Public) pour que Home Assistant puisse le télécharger sans authentification. Le dépôt GitHub peut rester public.
 
 ## Fichiers IPA
 
