@@ -1,9 +1,9 @@
 name: "AltServer"
-version: "0.2.0"
+version: "0.2.1"
 slug: "altserver"
-description: "AltServer-Linux, netmuxd et Anisette pour le sideloading iOS sur le LAN."
-url: "https://github.com/REPLACE_WITH_YOUR_USERNAME/ha-altserver-haos"
-image: "ghcr.io/REPLACE_WITH_YOUR_USERNAME/ha-altserver-haos:latest"
+description: "AltServer-Linux, netmuxd et Anisette pour le sideloading iOS sur le réseau local."
+url: "https://github.com/yoyomax80400/HA-Altserver"
+image: "ghcr.io/yoyomax80400/ha-altserver-haos:0.2.1"
 arch:
   - amd64
 startup: services
@@ -20,7 +20,7 @@ map:
     read_only: false
     path: /app/ipa
 options:
-  web_password: null
+  web_password: ""
 schema:
   web_password: password
 environment:

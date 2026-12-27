@@ -54,7 +54,7 @@ small{opacity:.75}.danger{color:#d66}
 </div>
 <div class="card">
   <h2>Installer une IPA</h2>
-  <p><small>Dépose d'abord le fichier dans le dossier Home Assistant <code>share/AltServerIPA</code>.</small></p>
+  <p><small>Dépose le fichier dans le dossier partagé Home Assistant <code>share/</code>, à sa racine.</small></p>
   <label for="ipa">Fichier IPA</label><select id="ipa"></select>
   <label for="apple">Identifiant Apple</label><input id="apple" type="email" autocomplete="username" placeholder="adresse@example.com">
   <label for="apppass">Mot de passe Apple</label><input id="apppass" type="password" autocomplete="current-password">
@@ -79,7 +79,7 @@ function show(id,s){document.getElementById(id).textContent=s;}
 async function loadIpas(){
   try{const d=await api('./api/ipas');const s=document.getElementById('ipa');s.innerHTML='';
     d.files.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;s.appendChild(o);});
-    if(!d.files.length){const o=document.createElement('option');o.textContent='Aucun IPA dans /share/AltServerIPA';s.appendChild(o);}
+    if(!d.files.length){const o=document.createElement('option');o.textContent='Aucun IPA dans le partage Home Assistant /share';s.appendChild(o);}
   }catch(e){show('status',e.message);}
 }
 async function run(action){

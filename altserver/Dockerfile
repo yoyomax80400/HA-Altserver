@@ -1,5 +1,5 @@
-# This image is built in GitHub Actions after the upstream AltServer image
-# has been built from source in the same workflow. No GHCR pull of upstream.
+# The upstream image is built locally by .github/workflows/build-image.yml.
+# Do not pull an upstream GHCR image: that image may be private.
 FROM altserver-upstream:local
 
 COPY ha-entrypoint.sh /app/ha-entrypoint.sh
