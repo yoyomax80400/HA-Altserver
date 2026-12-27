@@ -36,7 +36,7 @@ Le workflow .github/workflows/build-image.yml :
 3. construit l'image d'add-on en ajoutant l'interface Home Assistant ;
 4. publie les tags de version, SHA et latest dans le GHCR de ce dépôt.
 
-Le tag de l'image doit correspondre à la version indiquée dans altserver/config.yaml. Après la première publication, vérifie dans GitHub Packages → ha-altserver-haos → Package settings que la visibilité du package est Public. Le dépôt GitHub peut rester public tandis que le package GHCR demeure privé.
+Avant le premier build, crée un Personal Access Token (classic) GitHub avec le scope write:packages et ajoute-le dans Settings → Secrets and variables → Actions sous le nom GHCR_TOKEN. Ne partage pas ce token dans une conversation. Le tag de l'image doit correspondre à la version indiquée dans altserver/config.yaml. Après la première publication, rends le package GHCR ha-altserver-haos public dans Package settings → Change visibility → Public. Le dépôt GitHub peut rester public tandis que le package GHCR demeure privé.
 
 ## Dépannage
 
