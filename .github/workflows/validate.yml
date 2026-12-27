@@ -34,9 +34,10 @@ jobs:
 
           assert repository["url"] == "https://github.com/yoyomax80400/HA-Altserver"
           assert config["slug"] == "altserver"
-          assert config["version"] == "0.2.1"
+          assert config["version"] == "0.2.2"
           assert config["image"] == "ghcr.io/yoyomax80400/ha-altserver-haos"
           assert ":" not in config["image"].split("/")[-1], "Home Assistant image must not include a tag; version supplies it"
+          assert config["environment"]["ANISETTE_PROXY_HOST"] == "0.0.0.0"
           assert "amd64" in config["arch"]
           assert config["host_network"] is True
           assert config["ingress_port"] == 8787
@@ -45,5 +46,5 @@ jobs:
 
       - name: Validate Python and shell syntax
         run: |
-          PYTHONPYCACHEPREFIX=/tmp/pycache python -m py_compile altserver/ha-web.py
+          PYTHONPYCACHEPREFIX=/tmp/pycache python -m py_compile altserver/ha-web.py altserver/patch-upstream.py
           bash -n altserver/ha-entrypoint.sh

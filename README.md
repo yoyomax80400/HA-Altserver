@@ -4,26 +4,38 @@ Add-on Home Assistant OS basé sur le projet deltrivx/AltServer. Il regroupe Alt
 
 ## Installation
 
-1. Dans Home Assistant, ouvre Paramètres → Modules complémentaires → Boutique.
+1. Dans Home Assistant, ouvre Paramètres → Applications → Boutique.
 2. Ouvre le menu en haut à droite, puis Dépôts.
 3. Ajoute ce dépôt : https://github.com/yoyomax80400/HA-Altserver.
 4. Actualise la boutique, puis installe AltServer.
 5. Dans la configuration de l'add-on, définis un mot de passe fort pour le panneau AltServer.
 6. Démarre l'add-on et ouvre son interface depuis le panneau latéral Home Assistant.
 
-Avant le premier build, crée un Personal Access Token (classic) GitHub avec le scope write:packages, puis ajoute-le dans Settings → Secrets and variables → Actions → New repository secret sous le nom GHCR_TOKEN. Ne partage jamais ce token dans une conversation. Après la première publication, rends le package GHCR ha-altserver-haos public (Package settings → Change visibility → Public) pour que Home Assistant puisse le télécharger sans authentification. Le dépôt GitHub peut rester public.
+Le package GHCR ha-altserver-haos doit être public pour permettre son téléchargement par Home Assistant sans authentification. Le dépôt GitHub peut rester public tandis que le package GHCR demeure privé.
 
 ## Fichiers IPA
 
 Le partage Home Assistant /share est monté dans le conteneur sur /app/ipa. Dépose les fichiers IPA directement à la racine du dossier partagé Home Assistant. Ils apparaîtront dans la liste de l'interface AltServer.
 
-## Connexion iOS
+## AltStore Classic — Anisette personnalisé sur le réseau local
 
-Le serveur utilise le réseau hôte. L'iPhone et Home Assistant doivent être sur le même réseau local (même VLAN, sans isolation Wi-Fi).
+À partir de la version 0.2.2, le proxy Anisette écoute sur le réseau local, sur TCP 6970. Dans AltStore Classic, ouvre **Settings → Remote AltServer → Server → Custom** et indique :
 
-- TCP 27015 : service usbmux/netmuxd pour les connexions iOS.
+`http://IP_LAN_HOME_ASSISTANT:6970`
+
+Remplace IP_LAN_HOME_ASSISTANT par l'adresse IPv4 locale de Home Assistant. Cette URL désigne uniquement l'API Anisette v3 : ce n'est pas l'adresse netmuxd. **N'indique pas le port 27015 dans le champ Anisette Custom.**
+
+Les routes d'administration du proxy (préfixe `/_`) restent accessibles uniquement depuis la machine Home Assistant ; les autres appareils du LAN ne peuvent utiliser que l'API Anisette. N'expose pas le port 6970 sur Internet et ne crée aucune redirection NAT.
+
+Important : ce réglage fournit à AltStore un serveur Anisette personnalisé. Il ne remplace pas l'étape de jumelage ni LocalDevVPN exigés par le flux Remote AltServer d'AltStore. Consulte l'assistant intégré à AltStore Classic pour terminer cette configuration.
+
+## Réseau et SideStore
+
+L'add-on utilise le réseau hôte. L'iPhone et Home Assistant doivent être sur le même réseau local (même VLAN, sans isolation Wi-Fi).
+
+- TCP 27015 : service usbmux/netmuxd pour les connexions réseau compatibles.
+- TCP 6970 : API Anisette v3 personnalisée pour AltStore Classic sur le LAN.
 - TCP 8787 : panneau web, normalement ouvert via l'Ingress Home Assistant.
-- Le panneau web demande le mot de passe défini dans les options de l'add-on.
 
 Pour SideStore, l'adresse du serveur est l'adresse IP locale de Home Assistant avec le port 27015.
 
@@ -33,6 +45,4 @@ Les données AltServer, les journaux, les informations Anisette et les enregistr
 
 ## Limites et sécurité
 
-L'add-on fournit le serveur réseau et les outils de gestion. Il ne rend pas possible le rafraîchissement automatique en arrière-plan d'AltStore lorsque l'appareil iOS n'est pas connecté au serveur. Les renouvellements via alt-refresh nécessitent un appareil joignable et correctement jumelé.
-
-Ne redirige pas les ports 27015 ou 8787 vers Internet. L'usage prévu est le réseau local.
+Le service Anisette sur 6970 est destiné au réseau local. Ne redirige pas les ports 27015, 6970 ou 8787 vers Internet. L'add-on ne transforme pas à lui seul un serveur netmuxd en Remote AltServer complet et ne fournit pas LocalDevVPN.

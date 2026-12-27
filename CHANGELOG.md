@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+- Écoute du proxy Anisette sur le réseau local afin de permettre l'utilisation de son URL personnalisée dans AltStore Classic.
+- Protection des routes de contrôle du proxy Anisette : elles restent limitées aux connexions locales.
+- Documentation du port 6970 et distinction avec netmuxd sur le port 27015.
+- Ajout d'une validation du correctif appliqué aux sources upstream.
+
 ## 0.2.1
 - Place la configuration de l'add-on dans le dossier altserver/, comme attendu par le dépôt Home Assistant.
 - Déplace le workflow de build dans .github/workflows/ afin que GitHub Actions le détecte.

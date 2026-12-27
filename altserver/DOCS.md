@@ -10,10 +10,21 @@ Le partage Home Assistant /share est monté directement dans le conteneur sous /
 
 L'add-on utilise host_network: true, nécessaire pour que netmuxd et la découverte réseau puissent communiquer sur le LAN.
 
-- TCP 27015 : accès réseau iOS/usbmux.
+- TCP 27015 : service usbmux/netmuxd.
+- TCP 6970 : API Anisette v3 destinée à AltStore Classic Custom.
 - TCP 8787 : interface Web servie par l'add-on et intégrée à Home Assistant via Ingress.
 
-L'iPhone doit être sur le même réseau local que Home Assistant. Désactive l'isolation des clients Wi-Fi pour ce réseau. N'expose pas ces ports sur Internet.
+L'API Anisette écoute sur 0.0.0.0:6970 pour que l'iPhone puisse l'atteindre sur le réseau local. Les routes de contrôle dont le chemin commence par /_ sont filtrées pour les clients non locaux. N'expose pas ce port sur Internet ; aucune redirection NAT ne doit être configurée.
+
+## AltStore Classic — serveur Anisette personnalisé
+
+Dans AltStore Classic, ouvre Settings → Remote AltServer → Server → Custom et saisis :
+
+`http://IP_LAN_HOME_ASSISTANT:6970`
+
+Remplace IP_LAN_HOME_ASSISTANT par l'adresse IPv4 locale de Home Assistant. Ce champ attend l'URL de l'API Anisette, pas le port netmuxd 27015.
+
+Ce réglage ne fournit que l'API Anisette. Il ne remplace pas le jumelage et LocalDevVPN du flux Remote AltServer officiel. Suis l'assistant de configuration intégré à AltStore Classic pour ces étapes supplémentaires. Si LocalDevVPN n'est pas disponible pour ton compte/région, le serveur Anisette personnalisé seul ne suffira pas à activer Remote AltServer.
 
 ## Persistance
 
@@ -33,14 +44,16 @@ Le workflow .github/workflows/build-image.yml :
 
 1. récupère le dépôt upstream deltrivx/AltServer avec ses sous-modules ;
 2. construit l'image upstream localement (aucun pull de ghcr.io/deltrivx/altserver) ;
-3. construit l'image d'add-on en ajoutant l'interface Home Assistant ;
-4. publie les tags de version, SHA et latest dans le GHCR de ce dépôt.
+3. applique un correctif pour exposer uniquement l'API Anisette au LAN et bloquer les routes d'administration ;
+4. construit l'image d'add-on en ajoutant l'interface Home Assistant ;
+5. publie les tags de version, SHA et latest dans le GHCR de ce dépôt.
 
-Avant le premier build, crée un Personal Access Token (classic) GitHub avec le scope write:packages et ajoute-le dans Settings → Secrets and variables → Actions sous le nom GHCR_TOKEN. Ne partage pas ce token dans une conversation. Le tag de l'image doit correspondre à la version indiquée dans altserver/config.yaml. Après la première publication, rends le package GHCR ha-altserver-haos public dans Package settings → Change visibility → Public. Le dépôt GitHub peut rester public tandis que le package GHCR demeure privé.
+Le tag de l'image doit correspondre à la version indiquée dans altserver/config.yaml. Le package GHCR ha-altserver-haos doit être public pour que Home Assistant puisse télécharger l'image sans identifiants.
 
 ## Dépannage
 
-- Image introuvable / erreur 401 GHCR : vérifie que le package ha-altserver-haos existe et qu'il est public.
-- Aucun appareil détecté : vérifie le même VLAN, l'absence d'isolation Wi-Fi et l'accès LAN au port TCP 27015.
+- Image introuvable / erreur 401 GHCR : vérifie que le package ha-altserver-haos est public.
+- Anisette inaccessible depuis l'iPhone : vérifie que l'iPhone et Home Assistant sont sur le même réseau/VLAN et que TCP 6970 n'est pas bloqué.
+- Aucun appareil détecté via netmuxd : vérifie le même VLAN, l'absence d'isolation Wi-Fi et l'accès LAN au port TCP 27015.
 - Panneau inaccessible : vérifie le mot de passe configuré et les journaux de l'add-on.
 - IPA absente de la liste : place le fichier directement dans le dossier /share de Home Assistant.

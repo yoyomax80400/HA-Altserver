@@ -1,5 +1,5 @@
 name: "AltServer"
-version: "0.2.1"
+version: "0.2.2"
 slug: "altserver"
 description: "AltServer-Linux, netmuxd et Anisette pour le sideloading iOS sur le réseau local."
 url: "https://github.com/yoyomax80400/HA-Altserver"
@@ -26,6 +26,7 @@ schema:
 environment:
   TZ: "Europe/Paris"
   AVAHI_MODE: "auto"
+  ANISETTE_PROXY_HOST: "0.0.0.0"
   ALTSERVER_DATA_DIR: "/data/altserver"
   ALTSERVER_LOG_DIR: "/data/altserver/log"
   ALTSERVER_IPA_DIR: "/app/ipa"
