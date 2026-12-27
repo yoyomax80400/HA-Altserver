@@ -1,0 +1,4 @@
+configuration:
+  web_password:
+    name: Mot de passe du panneau AltServer
+    description: Mot de passe fort distinct de ton mot de passe Apple.
