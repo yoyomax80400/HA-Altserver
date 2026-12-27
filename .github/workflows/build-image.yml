@@ -19,6 +19,8 @@ env:
 jobs:
   build:
     name: Build AltServer and Home Assistant image
+    # The GHCR_TOKEN secret is stored in this GitHub Environment.
+    environment: GHCR_TOKEN
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout add-on repository
