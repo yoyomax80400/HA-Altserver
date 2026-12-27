@@ -60,12 +60,21 @@ jobs:
             VERSION=ha-${{ env.ADDON_VERSION }}
             COMMIT=${{ github.sha }}
 
+      - name: Check GHCR publishing token
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: |
+          if [ -z "$GHCR_TOKEN" ]; then
+            echo "::error::Add a repository Actions secret named GHCR_TOKEN with the write:packages scope before publishing the image."
+            exit 1
+          fi
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_TOKEN }}
 
       - name: Build Home Assistant wrapper image
         shell: bash
