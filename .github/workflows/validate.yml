@@ -36,7 +36,7 @@ jobs:
           assert config["slug"] == "altserver"
           assert config["version"] == "0.2.1"
           assert config["image"] == "ghcr.io/yoyomax80400/ha-altserver-haos"
-assert ":" not in config["image"].split("/")[-1], "Home Assistant image must not include a tag; version supplies it"
+          assert ":" not in config["image"].split("/")[-1], "Home Assistant image must not include a tag; version supplies it"
           assert "amd64" in config["arch"]
           assert config["host_network"] is True
           assert config["ingress_port"] == 8787
