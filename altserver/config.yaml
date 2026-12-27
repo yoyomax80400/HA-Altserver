@@ -3,7 +3,7 @@ version: "0.2.1"
 slug: "altserver"
 description: "AltServer-Linux, netmuxd et Anisette pour le sideloading iOS sur le réseau local."
 url: "https://github.com/yoyomax80400/HA-Altserver"
-image: "ghcr.io/yoyomax80400/ha-altserver-haos:0.2.1"
+image: "ghcr.io/yoyomax80400/ha-altserver-haos"
 arch:
   - amd64
 startup: services
