@@ -3,22 +3,19 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate YAML
+      - name: Validate YAML and Python
         run: |
           python - <<'PY'
           import yaml
-          for path in ["repository.yaml", "altserver/config.yaml", "altserver/build.yaml"]:
+          for path in ["repository.yaml", "altserver/config.yaml"]:
               with open(path, encoding="utf-8") as f:
                   yaml.safe_load(f)
               print("OK:", path)
           PY
-      - name: Python syntax
-        run: python -m py_compile altserver/ha-web.py
-      - name: Shell syntax
-        run: bash -n altserver/ha-run.sh
+          python -m py_compile altserver/ha-web.py
+          bash -n altserver/ha-entrypoint.sh

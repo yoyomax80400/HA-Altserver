@@ -1,36 +1,19 @@
-# AltServer — documentation de l'application
+# AltServer — application Home Assistant
 
-## Configuration
+## Construction de l'image
 
-Un mot de passe Web est obligatoire. Il protège le panneau de contrôle de l'add-on.
-Il ne s'agit pas du mot de passe Apple.
+L'image est construite par `.github/workflows/build-image.yml` : le workflow checkout le dépôt upstream `deltrivx/AltServer`, construit son image source en local, puis ajoute les fichiers de l'intégration HA et publie le résultat dans le GHCR du dépôt utilisateur.
 
-Le service est lancé en réseau hôte (`host_network: true`) pour la découverte iOS.
-Le port TCP 27015 est utilisé sur le LAN. Les services Anisette 6969/6970 restent
-sur `127.0.0.1` dans le conteneur upstream.
+L'application HA consomme une image précompilée via la clé `image:`. `build.yaml` est volontairement absent.
 
-## Fichiers
+## Stockage
 
-- Répertoire persistant des données : `/app/data`
-- Données de jumelage : `/var/lib/lockdown`
-- Journaux upstream : `/app/data/log`
-- Répertoire IPA : `/app/ipa`
+- `/data/altserver`: données persistantes upstream
+- `/data/altserver/lockdown`: données de jumelage persistantes, liées à `/var/lib/lockdown`
+- `/data/altserver/log`: journaux persistants
+- `/app/ipa`: partage Home Assistant `share`
+- `/data/options.json`: options Supervisor, dont le mot de passe du panneau
 
-## Panneau de contrôle
+## Processus
 
-L'interface utilise l'Ingress Home Assistant sur le port 8787.
-Elle exécute uniquement une liste fermée de commandes upstream :
-`alt-devices`, `alt-pair`, `alt-anisette`, `alt-logs altserver`,
-`alt-refresh` et `alt-install`.
-
-Les fichiers IPA sont choisis par nom dans le répertoire dédié ; les chemins
-fournis par le navigateur ne sont jamais exécutés.
-
-## Réseau
-
-Le mode `AVAHI_MODE=auto` suit le comportement du projet upstream :
-si un service occupe déjà UDP 5353, l'Avahi embarqué est désactivé afin
-d'éviter un conflit en réseau hôte. Dans ce cas, l'accès direct au serveur
-peut être nécessaire selon le client iOS.
-
-Ne pas publier le panneau, netmuxd ou Anisette sur Internet.
+Le wrapper `ha-entrypoint.sh` prépare les répertoires persistants puis exécute l'entrypoint upstream sans le remplacer. Le panneau Web est ajouté comme programme Supervisor indépendant via `ha-web.conf`.

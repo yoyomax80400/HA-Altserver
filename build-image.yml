@@ -1,0 +1,59 @@
+name: Build and publish AltServer HA image
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Home Assistant add-on repository
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream AltServer source
+        uses: actions/checkout@v4
+        with:
+          repository: deltrivx/AltServer
+          ref: main
+          path: upstream
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build upstream AltServer from source (local only)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./upstream
+          file: ./upstream/Dockerfile
+          platforms: linux/amd64
+          tags: altserver-upstream:local
+          load: true
+          build-args: |
+            VERSION=ha-upstream
+            COMMIT=${{ github.sha }}
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Home Assistant wrapper image
+        run: |
+          IMAGE_OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          docker build --pull=false \
+            --label io.hass.type=app \
+            --label io.hass.name=AltServer \
+            --label io.hass.version=0.2.0 \
+            --label io.hass.arch=amd64 \
+            --tag ghcr.io/${IMAGE_OWNER}/ha-altserver-haos:latest \
+            --file altserver/Dockerfile altserver
+          docker push ghcr.io/${IMAGE_OWNER}/ha-altserver-haos:latest

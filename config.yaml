@@ -1,13 +1,14 @@
 name: "AltServer"
-version: "0.1.0"
+version: "0.2.0"
 slug: "altserver"
 description: "AltServer-Linux, netmuxd et Anisette pour le sideloading iOS sur le LAN."
 url: "https://github.com/REPLACE_WITH_YOUR_USERNAME/ha-altserver-haos"
+image: "ghcr.io/REPLACE_WITH_YOUR_USERNAME/ha-altserver-haos:latest"
 arch:
   - amd64
 startup: services
 boot: auto
-init: true
+init: false
 host_network: true
 ingress: true
 ingress_port: 8787
@@ -15,15 +16,9 @@ ingress_entry: "/"
 panel_icon: "mdi:apple"
 panel_title: "AltServer"
 map:
-  - type: data
-    read_only: false
-    path: /app/data
   - type: share
     read_only: false
     path: /app/ipa
-  - type: app_config
-    read_only: false
-    path: /var/lib/lockdown
 options:
   web_password: null
 schema:
@@ -31,6 +26,6 @@ schema:
 environment:
   TZ: "Europe/Paris"
   AVAHI_MODE: "auto"
-  ALTSERVER_DATA_DIR: "/app/data"
+  ALTSERVER_DATA_DIR: "/data/altserver"
+  ALTSERVER_LOG_DIR: "/data/altserver/log"
   ALTSERVER_IPA_DIR: "/app/ipa"
-  ALTSERVER_LOG_DIR: "/app/data/log"

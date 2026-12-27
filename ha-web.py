@@ -11,7 +11,12 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-PASSWORD = os.environ.get("WEB_PASSWORD", "")
+OPTIONS_FILE = pathlib.Path("/data/options.json")
+try:
+    OPTIONS = json.loads(OPTIONS_FILE.read_text(encoding="utf-8"))
+except (OSError, json.JSONDecodeError):
+    OPTIONS = {}
+PASSWORD = str(OPTIONS.get("web_password", ""))
 IPA_DIR = pathlib.Path(os.environ.get("ALTSERVER_IPA_DIR", "/app/ipa"))
 HOST = "0.0.0.0"
 PORT = 8787
@@ -224,5 +229,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     if not PASSWORD:
-        raise SystemExit("WEB_PASSWORD absent : configure le mot de passe dans Home Assistant.")
+        raise SystemExit("web_password absent : configure le mot de passe dans les options Home Assistant.")
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
