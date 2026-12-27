@@ -1,5 +1,7 @@
 # Documentation AltServer — add-on Home Assistant
 
+Version documentée : 0.2.2.
+
 ## Configuration
 
 Dans les options de l'add-on, renseigne un mot de passe fort pour l'interface Web. Ce mot de passe est distinct du mot de passe Apple.
