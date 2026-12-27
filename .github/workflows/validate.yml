@@ -1,0 +1,48 @@
+name: Validate Home Assistant add-on repository
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install YAML parser
+        run: python -m pip install --disable-pip-version-check pyyaml
+
+      - name: Validate repository and add-on YAML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          repository = yaml.safe_load(Path("repository.yaml").read_text(encoding="utf-8"))
+          config = yaml.safe_load(Path("altserver/config.yaml").read_text(encoding="utf-8"))
+
+          assert repository["url"] == "https://github.com/yoyomax80400/HA-Altserver"
+          assert config["slug"] == "altserver"
+          assert config["version"] == "0.2.1"
+          assert config["image"] == "ghcr.io/yoyomax80400/ha-altserver-haos:0.2.1"
+          assert "amd64" in config["arch"]
+          assert config["host_network"] is True
+          assert config["ingress_port"] == 8787
+          print("repository.yaml and altserver/config.yaml: OK")
+          PY
+
+      - name: Validate Python and shell syntax
+        run: |
+          PYTHONPYCACHEPREFIX=/tmp/pycache python -m py_compile altserver/ha-web.py
+          bash -n altserver/ha-entrypoint.sh

@@ -1,9 +1,13 @@
 # Changelog
 
+## 0.2.1
+- Place la configuration de l'add-on dans le dossier altserver/, comme attendu par le dépôt Home Assistant.
+- Déplace le workflow de build dans .github/workflows/ afin que GitHub Actions le détecte.
+- Construit l'image AltServer upstream depuis les sources avec les sous-modules.
+- Retire la déclaration de volumes Docker upstream dans le checkout de build pour laisser Home Assistant gérer la persistance.
+- Publie l'image versionnée dans le GHCR du dépôt.
+
 ## 0.2.0
-- Suppression du build.yaml déprécié.
-- Suppression du pull direct de l'image upstream GHCR.
-- Build de l'image upstream depuis ses sources dans GitHub Actions, puis publication dans le GHCR du propriétaire du dépôt.
-- L'add-on HA consomme une image précompilée via `image:`.
-- Conservation de l'entrypoint et de la configuration Supervisor upstream ; ajout du panneau Web comme service Supervisor.
-- Persistance des données et du jumelage dans le volume `/data` de l'add-on.
+- Première version du wrapper Home Assistant.
+- Ajout du panneau Web protégé par mot de passe.
+- Ajout des chemins persistants sous /data.
