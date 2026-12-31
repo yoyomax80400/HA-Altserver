@@ -128,6 +128,12 @@ class Handler(BaseHTTPRequestHandler):
         print("[ha-altserver-web] " + (fmt % args))
 
     def authorized(self):
+        # Home Assistant Ingress already authenticates the user. The Supervisor
+        # proxy reaches add-ons from 172.30.32.2; do not trigger a second HTTP
+        # Basic-auth challenge inside the Ingress iframe.
+        if self.client_address[0] in ("172.30.32.2", "::ffff:172.30.32.2"):
+            return True
+        # Keep Basic authentication for direct LAN access to port 8787.
         header = self.headers.get("Authorization", "")
         if not header.startswith("Basic "):
             return False
