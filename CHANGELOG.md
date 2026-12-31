@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+- Corrige l'authentification du panneau Web derrière Home Assistant Ingress : les requêtes du proxy Supervisor utilisent la session Home Assistant sans déclencher un second défi HTTP Basic.
+- Conserve le mot de passe pour les accès directs au port 8787 sur le réseau local.
+
 ## 0.2.2
 - Écoute du proxy Anisette sur le réseau local afin de permettre l'utilisation de son URL personnalisée dans AltStore Classic.
 - Protection des routes de contrôle du proxy Anisette : elles restent limitées aux connexions locales.
