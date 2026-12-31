@@ -1,6 +1,6 @@
 # Documentation AltServer — add-on Home Assistant
 
-Version documentée : 0.2.4.
+Version documentée : 0.2.5.
 
 ## Configuration
 
@@ -60,3 +60,7 @@ Le tag de l'image doit correspondre à la version indiquée dans altserver/confi
 - Panneau inaccessible dans Home Assistant : vérifie que le proxy Ingress est la source de la requête (172.30.32.2), puis consulte les journaux ha-web. Depuis la version 0.2.3, les requêtes Ingress ne déclenchent plus de demande HTTP Basic supplémentaire.
 - Accès direct à http://IP_HOME_ASSISTANT:8787 : le mot de passe configuré dans les options de l'add-on reste obligatoire.
 - IPA absente de la liste : place le fichier directement dans le dossier /share de Home Assistant.
+
+
+## Catalogue SideStore privé
+Le proxy expose `GET /sidestore-servers.json` sur le port LAN 6970. Cette route renvoie un catalogue SideStore contenant l'adresse Anisette construite dynamiquement à partir de l'en-tête Host de la requête. Dans SideStore, utiliser `http://IP_HOME_ASSISTANT:6970/sidestore-servers.json` comme Server List URL. Le catalogue et l'API restent hébergés localement ; aucun fichier de liste public ni aucune adresse IP locale n'est stocké dans le dépôt.
