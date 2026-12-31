@@ -1,5 +1,5 @@
 name: "AltServer"
-version: "0.2.4"
+version: "0.2.5"
 slug: "altserver"
 description: "AltServer-Linux, netmuxd et Anisette pour le sideloading iOS sur le réseau local."
 url: "https://github.com/yoyomax80400/HA-Altserver"
