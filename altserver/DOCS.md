@@ -1,10 +1,10 @@
 # Documentation AltServer — add-on Home Assistant
 
-Version documentée : 0.2.2.
+Version documentée : 0.2.3.
 
 ## Configuration
 
-Dans les options de l'add-on, renseigne un mot de passe fort pour l'interface Web. Ce mot de passe est distinct du mot de passe Apple.
+Dans les options de l'add-on, renseigne un mot de passe fort pour l'interface Web. Ce mot de passe est distinct du mot de passe Apple. Depuis la version 0.2.3, Home Assistant Ingress utilise sa propre session authentifiée et ne demande pas ce second mot de passe ; le mot de passe de l'add-on reste demandé pour un accès direct au port 8787 sur le LAN.
 
 Le partage Home Assistant /share est monté directement dans le conteneur sous /app/ipa. Les fichiers IPA doivent être placés à la racine de /share, pas dans un sous-dossier.
 
@@ -57,5 +57,6 @@ Le tag de l'image doit correspondre à la version indiquée dans altserver/confi
 - Image introuvable / erreur 401 GHCR : vérifie que le package ha-altserver-haos est public.
 - Anisette inaccessible depuis l'iPhone : vérifie que l'iPhone et Home Assistant sont sur le même réseau/VLAN et que TCP 6970 n'est pas bloqué.
 - Aucun appareil détecté via netmuxd : vérifie le même VLAN, l'absence d'isolation Wi-Fi et l'accès LAN au port TCP 27015.
-- Panneau inaccessible : vérifie le mot de passe configuré et les journaux de l'add-on.
+- Panneau inaccessible dans Home Assistant : vérifie que le proxy Ingress est la source de la requête (172.30.32.2), puis consulte les journaux ha-web. Depuis la version 0.2.3, les requêtes Ingress ne déclenchent plus de demande HTTP Basic supplémentaire.
+- Accès direct à http://IP_HOME_ASSISTANT:8787 : le mot de passe configuré dans les options de l'add-on reste obligatoire.
 - IPA absente de la liste : place le fichier directement dans le dossier /share de Home Assistant.
