@@ -29,7 +29,7 @@ if guard not in source:
 # X-MMe-Client-Info OS token is spelled "macOS;". Change only this token.
 # Preserve the server-selected Mac model, OS version, build, AuthKit suffix,
 # and all other Anisette fields.
-response_anchor = "        self.send_response(code)\n"
+response_anchor = "        self.send_response(code)\n        for k, v in hdrs.items():\n"
 rewrite = (
     '        if data and (base == "/" or base.startswith("/v3/")):\n'
     '            try:\n'
