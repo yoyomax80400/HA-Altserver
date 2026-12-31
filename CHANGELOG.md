@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.5
+- Ajoute un catalogue Anisette privé SideStore sur `/sidestore-servers.json`, généré depuis l'en-tête Host afin de ne pas publier l'adresse LAN dans GitHub.
+
 ## 0.2.4
 - Corrige les réponses Anisette pour iOS 27 en normalisant uniquement le jeton `macOS;` vers `Mac OS X;` dans `X-MMe-Client-Info`.
 - Conserve le modèle Mac, la version, le build, le suffixe AuthKit et les autres champs Anisette.
