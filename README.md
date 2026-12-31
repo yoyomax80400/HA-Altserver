@@ -46,3 +46,7 @@ Les données AltServer, les journaux, les informations Anisette et les enregistr
 ## Limites et sécurité
 
 Le service Anisette sur 6970 est destiné au réseau local. Ne redirige pas les ports 27015, 6970 ou 8787 vers Internet. L'add-on ne transforme pas à lui seul un serveur netmuxd en Remote AltServer complet et ne fournit pas LocalDevVPN.
+
+
+## SideStore — catalogue Anisette privé
+La version 0.2.5 expose `/sidestore-servers.json` sur le port 6970. Dans SideStore → Settings → Anisette Servers, renseigne `http://IP_HOME_ASSISTANT:6970/sidestore-servers.json`, puis actualise les serveurs et sélectionne Home Assistant. Cette liste est générée localement et ne nécessite aucun hébergement public.
