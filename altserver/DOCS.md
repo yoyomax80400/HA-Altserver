@@ -1,6 +1,6 @@
 # Documentation AltServer — add-on Home Assistant
 
-Version documentée : 0.2.3.
+Version documentée : 0.2.4.
 
 ## Configuration
 
