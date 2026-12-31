@@ -8,7 +8,7 @@ Add-on Home Assistant OS basé sur le projet deltrivx/AltServer. Il regroupe Alt
 2. Ouvre le menu en haut à droite, puis Dépôts.
 3. Ajoute ce dépôt : https://github.com/yoyomax80400/HA-Altserver.
 4. Actualise la boutique, puis installe AltServer.
-5. Dans la configuration de l'add-on, définis un mot de passe fort pour le panneau AltServer.
+5. Dans la configuration de l'add-on, définis un mot de passe fort pour le panneau AltServer (il protège l'accès direct au port 8787 ; l'accès via Ingress utilise la session Home Assistant).
 6. Démarre l'add-on et ouvre son interface depuis le panneau latéral Home Assistant.
 
 Le package GHCR ha-altserver-haos doit être public pour permettre son téléchargement par Home Assistant sans authentification. Le dépôt GitHub peut rester public tandis que le package GHCR demeure privé.
