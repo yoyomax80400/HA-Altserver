@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch the upstream Anisette proxy for LAN use and iOS 27 compatibility."""
+"""Patch the upstream Anisette proxy for LAN use, SideStore and iOS 27 compatibility."""
 from pathlib import Path
 import sys
 
@@ -10,7 +10,7 @@ path = Path(sys.argv[1])
 source = path.read_text(encoding="utf-8")
 changed = False
 
-# Keep proxy control endpoints private while exposing the Anisette API to the LAN.
+# Keep proxy control endpoints private while exposing the Anisette API and SideStore catalog to the LAN.
 anchor = "        # ---- 控制端点 ----\n"
 guard = (
     "        # AltStore clients on the LAN may use the Anisette API, but the "
@@ -23,6 +23,23 @@ if guard not in source:
     if source.count(anchor) != 1:
         raise SystemExit("Expected upstream Anisette proxy control-route marker exactly once; upstream changed")
     source = source.replace(anchor, guard + anchor, 1)
+    changed = True
+
+# SideStore expects a server catalog JSON. Generate it locally from the Host header
+# used by the requesting iPhone, so the LAN address is never committed to GitHub.
+catalog_route = (
+    "        # Private SideStore catalog; use the exact host:port used to fetch this file.\n"
+    "        if base == \"/sidestore-servers.json\":\n"
+    "            host = self.headers.get(\"Host\", \"\").strip()\n"
+    "            allowed = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-:[]\"\n"
+    "            if not host or any(ch not in allowed for ch in host):\n"
+    "                return self._json({\"error\": \"invalid host\"}, 400)\n"
+    "            return self._json({\"servers\": [{\"name\": \"Home Assistant\", \"address\": \"http://\" + host}]})\n\n"
+)
+if catalog_route not in source:
+    if source.count(anchor) != 1:
+        raise SystemExit("Expected upstream Anisette proxy catalog marker exactly once; upstream changed")
+    source = source.replace(anchor, catalog_route + anchor, 1)
     changed = True
 
 # Apple GrandSlam returns HTTP 503 for affected iOS 27 sign-ins when the
@@ -49,6 +66,6 @@ if rewrite not in source:
 
 if changed:
     path.write_text(source, encoding="utf-8")
-    print("Patched upstream Anisette proxy: LAN API enabled, admin routes blocked, macOS token normalized")
+    print("Patched upstream Anisette proxy: LAN API, private SideStore catalog, admin protection, iOS 27 compatibility")
 else:
     print("Anisette compatibility patch already present")
