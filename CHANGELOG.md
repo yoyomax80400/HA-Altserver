@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+- Corrige les réponses Anisette pour iOS 27 en normalisant uniquement le jeton `macOS;` vers `Mac OS X;` dans `X-MMe-Client-Info`.
+- Conserve le modèle Mac, la version, le build, le suffixe AuthKit et les autres champs Anisette.
+
 ## 0.2.3
 - Corrige l'authentification du panneau Web derrière Home Assistant Ingress : les requêtes du proxy Supervisor utilisent la session Home Assistant sans déclencher un second défi HTTP Basic.
 - Conserve le mot de passe pour les accès directs au port 8787 sur le réseau local.
