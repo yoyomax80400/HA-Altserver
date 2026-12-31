@@ -42,6 +42,32 @@ if catalog_route not in source:
     source = source.replace(anchor, catalog_route + anchor, 1)
     changed = True
 
+
+# Prefer the nythepegasus Mac ADI backend for SideStore 0.7.0. Reports from
+# December 2026 show the SideStore New backend returning ADI -45061 because
+# its emulator ADIB bundle has no usable account. Keep other upstreams as
+# failover candidates, but make npeg the automatic first choice.
+priority_anchor = '''    if not any(s["name"] == "local" for s in cfg["servers"]):
+        cfg["servers"].append(dict(LOCAL_ENTRY))
+    return cfg
+'''
+priority_replacement = '''    if not any(s["name"] == "local" for s in cfg["servers"]):
+        cfg["servers"].append(dict(LOCAL_ENTRY))
+
+    for server in cfg["servers"]:
+        if server.get("name") == "npeg":
+            server["priority"] = 1
+        elif server.get("name") == "sidestore-new":
+            server["priority"] = 100
+
+    return cfg
+'''
+if priority_replacement not in source:
+    if source.count(priority_anchor) != 1:
+        raise SystemExit("Expected upstream load_conf priority marker exactly once; upstream changed")
+    source = source.replace(priority_anchor, priority_replacement, 1)
+    changed = True
+
 # Apple GrandSlam returns HTTP 503 for affected iOS 27 sign-ins when the
 # X-MMe-Client-Info OS token is spelled "macOS;". Change only this token.
 # Preserve the server-selected Mac model, OS version, build, AuthKit suffix,
