@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+- Donne la priorité au backend Anisette `npeg` (nythepegasus / Mac ADI), signalé fonctionnel dans un contournement SideStore 0.7.0, et rétrograde `sidestore-new` après les erreurs ADI `-45061`.
+- Conserve les autres backends comme solutions de repli.
+
 ## 0.2.5
 - Ajoute un catalogue Anisette privé SideStore sur `/sidestore-servers.json`, généré depuis l'en-tête Host afin de ne pas publier l'adresse LAN dans GitHub.
 
