@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - build-sidestore-grand-slam-fix
+  workflow_dispatch:
 
 permissions:
   contents: read
