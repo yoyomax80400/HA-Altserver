@@ -52,4 +52,4 @@ Le service Anisette sur 6970 est destiné au réseau local. Ne redirige pas les 
 La version 0.2.5 expose `/sidestore-servers.json` sur le port 6970. Dans SideStore → Settings → Anisette Servers, renseigne `http://IP_HOME_ASSISTANT:6970/sidestore-servers.json`, puis actualise les serveurs et sélectionne Home Assistant. Cette liste est générée localement et ne nécessite aucun hébergement public.
 
 
-Depuis la version 0.2.6, le proxy privilégie le backend Anisette nythepegasus (`npeg`) pour éviter le backend SideStore New lorsqu'il retourne l'erreur ADI -45061. Les autres backends restent disponibles en failover.
+Depuis la version 0.2.8, le proxy privilégie les fournisseurs Anisette Mac (`jkcoxson-mac`, puis `sidestore-new`) et conserve les autres fournisseurs en repli. La session WebSocket `/v3/provisioning_session` est relayée vers le même backend que `/v3/client_info` et `/v3/get_headers`, afin de ne pas mélanger deux identités Anisette pendant le provisionnement ADI. Le serveur local intégré est conservé comme dernier recours.
