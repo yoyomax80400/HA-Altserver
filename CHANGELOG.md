@@ -1,12 +1,16 @@
 # Changelog
 
+## 0.2.8
+- Relaye le WebSocket SideStore `/v3/provisioning_session` vers le backend Anisette actuellement sélectionné, comme les routes `/v3/client_info` et `/v3/get_headers`, afin de conserver une identité cohérente.
+- Priorise les fournisseurs Mac `jkcoxson-mac` et `sidestore-new` ; rétrograde `npeg` et garde le serveur natif local en dernier recours.
+- Valide la syntaxe Python du proxy upstream généré pendant le build.
+
 ## 0.2.7
 - Relaye le WebSocket SideStore `/v3/provisioning_session` vers le serveur Anisette v3 natif du conteneur (`127.0.0.1:6969`) pour permettre le provisionnement ADI.
 - Conserve le proxy multi-backend pour les requêtes Anisette HTTP classiques et le catalogue SideStore privé.
 
 ## 0.2.6
-- Donne la priorité au backend Anisette `npeg` (nythepegasus / Mac ADI), signalé fonctionnel dans un contournement SideStore 0.7.0, et rétrograde `sidestore-new` après les erreurs ADI `-45061`.
-- Conserve les autres backends comme solutions de repli.
+- Donnait temporairement la priorité au backend `npeg` pour contourner une erreur ADI `-45061` signalée à cette période. Cette priorité a été revue en 0.2.8 après les tests de provisionnement sur les fournisseurs Mac.
 
 ## 0.2.5
 - Ajoute un catalogue Anisette privé SideStore sur `/sidestore-servers.json`, généré depuis l'en-tête Host afin de ne pas publier l'adresse LAN dans GitHub.
