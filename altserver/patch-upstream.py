@@ -60,6 +60,8 @@ priority_replacement = '''    if not any(s["name"] == "local" for s in cfg["serv
             server["priority"] = 2
         elif server.get("name") == "npeg":
             server["priority"] = 100
+        elif server.get("name") == "local":
+            server["priority"] = 1000
 
     return cfg
 '''
