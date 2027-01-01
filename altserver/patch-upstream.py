@@ -166,7 +166,11 @@ websocket_methods = r'''    def _proxy_upstream_provisioning_websocket(self):
             self.connection.settimeout(None)
             log("provisioning WebSocket connected to selected upstream %s" % upstream_name)
             while True:
-                readable, _, _ = select.select([self.connection, upstream], [], [], 300)
+                pending = upstream.pending() if hasattr(upstream, "pending") else 0
+                if pending:
+                    readable = [upstream]
+                else:
+                    readable, _, _ = select.select([self.connection, upstream], [], [], 300)
                 if not readable:
                     break
                 for source_socket in readable:
