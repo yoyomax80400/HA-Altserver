@@ -1,6 +1,6 @@
 # Documentation AltServer — add-on Home Assistant
 
-Version documentée : 0.2.7.
+Version documentée : 0.2.8.
 
 ## Configuration
 
@@ -66,9 +66,9 @@ Le tag de l'image doit correspondre à la version indiquée dans altserver/confi
 Le proxy expose `GET /sidestore-servers.json` sur le port LAN 6970. Cette route renvoie un catalogue SideStore contenant l'adresse Anisette construite dynamiquement à partir de l'en-tête Host de la requête. Dans SideStore, utiliser `http://IP_HOME_ASSISTANT:6970/sidestore-servers.json` comme Server List URL. Le catalogue et l'API restent hébergés localement ; aucun fichier de liste public ni aucune adresse IP locale n'est stocké dans le dépôt.
 
 
-## Backend Anisette sélectionné par défaut
-À partir de la version 0.2.6, le proxy donne la priorité au backend `npeg` (nythepegasus / Mac ADI) plutôt qu'à `sidestore-new`, signalé par SideStore 0.7.0 avec l'erreur ADI `-45061 no usable account in emulator ADIB bundle`. Les autres serveurs amont restent disponibles comme solutions de repli.
+## Backend Anisette et provisionnement SideStore
+Depuis la version 0.2.8, les fournisseurs Mac `jkcoxson-mac` et `sidestore-new` sont sélectionnés avant les backends Android-ADI. Le backend `npeg` et le serveur local intégré restent disponibles en repli, mais ne sont plus prioritaires pour le provisionnement SideStore.
 
+La route `GET /v3/provisioning_session` avec `Upgrade: websocket` est désormais relayée vers le même fournisseur que les routes HTTP `/v3/client_info` et `/v3/get_headers`. SideStore reçoit ainsi les informations client et réalise son provisionnement ADI auprès d'une identité cohérente, sans mélanger un fournisseur distant et le serveur local `127.0.0.1:6969`.
 
-## Provisionnement SideStore via WebSocket
-Depuis la version 0.2.7, la route `GET /v3/provisioning_session` avec `Upgrade: websocket` est relayée vers le serveur Anisette v3 natif du conteneur sur `127.0.0.1:6969`. Les autres routes Anisette restent servies par le proxy multi-backend sur le port 6970. Cette séparation permet au serveur natif de gérer la session ADI persistante que SideStore crée lors de son premier provisionnement.
+Le build vérifie également la syntaxe du proxy upstream après application du correctif, et pas seulement celle du script de patch.
