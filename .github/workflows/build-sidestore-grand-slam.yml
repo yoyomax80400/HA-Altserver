@@ -1,0 +1,84 @@
+name: Build SideStore with complete GrandSlam -20970 fix
+
+on:
+  push:
+    branches:
+      - build-sidestore-grand-slam-fix
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    steps:
+      - name: Checkout build launcher
+        uses: actions/checkout@v4
+
+      - name: Clone the SideStore alpha source
+        run: |
+          git clone https://github.com/SideStore/SideStore.git SideStore
+          git -C SideStore checkout 6032424a0e56c1c319762e786099bdd9186a238b
+          git -C SideStore submodule update --init --recursive
+
+      - name: Apply complete SideSign GrandSlam fix
+        run: |
+          git -C SideStore/Dependencies/SideSign fetch --no-tags https://github.com/olivame/SideSign.git 8f2154754f7b8f3d86ece34a1afb14be4ca63c62
+          git -C SideStore/Dependencies/SideSign checkout --detach 8f2154754f7b8f3d86ece34a1afb14be4ca63c62
+
+          SIDESIGN=SideStore/Dependencies/SideSign/Sources/DeveloperPortal/Authentication.swift
+          grep -Fq '"capp": customHeaders.grandSlam.clientAppName' "$SIDESIGN"
+          grep -Fq 'X-Apple-App-Info' "$SIDESIGN"
+          grep -Fq 'X-Xcode-Version' "$SIDESIGN"
+          grep -Fq 'resolvedSerialNumber' "$SIDESIGN"
+
+          echo "SideStore commit: $(git -C SideStore rev-parse HEAD)"
+          echo "SideSign fix commit: $(git -C SideStore/Dependencies/SideSign rev-parse HEAD)"
+
+      - name: Install build dependencies
+        run: brew install ldid xcbeautify
+
+      - name: Select Xcode 26.4
+        run: |
+          XCODE_PATH="$(ls -d /Applications/Xcode_26.4*.app | sort -V | tail -1)"
+          test -n "$XCODE_PATH"
+          sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build SideStore IPA
+        working-directory: SideStore
+        run: python3 scripts/ci/workflow.py build
+
+      - name: Record build checksums and source revisions
+        working-directory: SideStore
+        run: |
+          shasum -a 256 SideStore.ipa | tee SideStore.ipa.sha256
+          {
+            echo "SideStore source: $(git rev-parse HEAD)"
+            echo "SideSign source: $(git -C Dependencies/SideSign rev-parse HEAD)"
+            echo "SideStore version:"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' SideStore.xcarchive/Products/Applications/SideStore.app/Info.plist
+            echo "SideStore build:"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' SideStore.xcarchive/Products/Applications/SideStore.app/Info.plist
+          } | tee build-info.txt
+
+      - name: Upload corrected IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SideStore-GrandSlam-PR13-iOS
+          path: |
+            SideStore/SideStore.ipa
+            SideStore/SideStore.ipa.sha256
+            SideStore/build-info.txt
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SideStore-GrandSlam-build-logs
+          path: SideStore/build/logs
+          if-no-files-found: ignore
