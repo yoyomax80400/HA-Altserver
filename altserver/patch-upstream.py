@@ -43,11 +43,14 @@ if catalog_route not in source:
     changed = True
 
 
-# Prefer the nythepegasus Mac ADI backend for SideStore 0.7.0. Reports from
-# December 2026 show the SideStore New backend returning ADI -45061 because
-# its emulator ADIB bundle has no usable account. Keep other upstreams as
-# failover candidates, but make npeg the automatic first choice.
+# Prefer Mac-backed providers for SideStore provisioning. Community testing
+# reports Android-ADI and the bundled local server failing Apple's provisioning
+# endpoint, while Mac-backed providers complete the flow.
 priority_anchor = '''    if not any(s["name"] == "local" for s in cfg["servers"]):
+        cfg["servers"].append(dict(LOCAL_ENTRY))
+    return cfg
+'''
+priority_replacement = '''    if not any(s["name"] == "local" for s in cfg["servers"]):
         cfg["servers"].append(dict(LOCAL_ENTRY))
 
     for server in cfg["servers"]:
@@ -60,17 +63,6 @@ priority_anchor = '''    if not any(s["name"] == "local" for s in cfg["servers"]
 
     return cfg
 '''
-priority_replacement = '''    if not any(s["name"] == "local" for s in cfg["servers"]):
-        cfg["servers"].append(dict(LOCAL_ENTRY))
-
-    for server in cfg["servers"]:
-        if server.get("name") == "npeg":
-            server["priority"] = 1
-        elif server.get("name") == "sidestore-new":
-            server["priority"] = 100
-
-    return cfg
-'''
 if priority_replacement not in source:
     if source.count(priority_anchor) != 1:
         raise SystemExit("Expected upstream load_conf priority marker exactly once; upstream changed")
@@ -78,10 +70,9 @@ if priority_replacement not in source:
     changed = True
 
 
-# SideStore's first remote sign-in provisions a device ADI identity over a
-# WebSocket at /v3/provisioning_session. The external header providers do not
-# implement this stateful session; terminate it against the native Anisette v3
-# server bundled inside this container (127.0.0.1:6969).
+# SideStore provisions its ADI identity over a WebSocket. The client-info,
+# provisioning-session and get-headers routes must all use the same selected
+# upstream provider to keep the Anisette identity and ADI state coherent.
 imports_anchor = "import json\n"
 imports_replacement = "import json\nimport select\nimport socket\n"
 if "import select\n" not in source:
@@ -93,10 +84,9 @@ if "import select\n" not in source:
 if "import urllib.parse\n" not in source:
     if source.count(imports_anchor) != 1:
         raise SystemExit("Expected upstream JSON import marker exactly once; upstream changed")
-    source = source.replace(imports_anchor, imports_anchor + "import urllib.parse\\n", 1)
+    source = source.replace(imports_anchor, imports_anchor + "import urllib.parse\n", 1)
     changed = True
 
-websocket_anchor = '    def do_GET(self):\n        self._handle("GET")\n'
 websocket_anchor = '    def do_GET(self):\n        self._handle("GET")\n'
 websocket_methods = r'''    def _proxy_upstream_provisioning_websocket(self):
         upstream = None
