@@ -34,7 +34,7 @@ jobs:
 
           assert repository["url"] == "https://github.com/yoyomax80400/HA-Altserver"
           assert config["slug"] == "altserver"
-          assert config["version"] == "0.2.7"
+          assert config["version"] == "0.2.8"
           assert config["image"] == "ghcr.io/yoyomax80400/ha-altserver-haos"
           assert ":" not in config["image"].split("/")[-1], "Home Assistant image must not include a tag; version supplies it"
           assert config["environment"]["ANISETTE_PROXY_HOST"] == "0.0.0.0"
