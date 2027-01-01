@@ -49,6 +49,15 @@ if catalog_route not in source:
 # failover candidates, but make npeg the automatic first choice.
 priority_anchor = '''    if not any(s["name"] == "local" for s in cfg["servers"]):
         cfg["servers"].append(dict(LOCAL_ENTRY))
+
+    for server in cfg["servers"]:
+        if server.get("name") == "jkcoxson-mac":
+            server["priority"] = 1
+        elif server.get("name") == "sidestore-new":
+            server["priority"] = 2
+        elif server.get("name") == "npeg":
+            server["priority"] = 100
+
     return cfg
 '''
 priority_replacement = '''    if not any(s["name"] == "local" for s in cfg["servers"]):
@@ -81,85 +90,119 @@ if "import select\n" not in source:
     source = source.replace(imports_anchor, imports_replacement, 1)
     changed = True
 
+if "import urllib.parse\n" not in source:
+    if source.count(imports_anchor) != 1:
+        raise SystemExit("Expected upstream JSON import marker exactly once; upstream changed")
+    source = source.replace(imports_anchor, imports_anchor + "import urllib.parse\\n", 1)
+    changed = True
+
 websocket_anchor = '    def do_GET(self):\n        self._handle("GET")\n'
-websocket_methods = (
-    "    def _proxy_local_provisioning_websocket(self):\n"
-    "        upstream = None\n"
-    "        response_sent = False\n"
-    "        try:\n"
-    "            key = self.headers.get(\"Sec-WebSocket-Key\", \"\").strip()\n"
-    "            version = self.headers.get(\"Sec-WebSocket-Version\", \"13\").strip()\n"
-    "            if not key:\n"
-    "                return self._json({\"error\": \"missing Sec-WebSocket-Key\"}, 400)\n"
-    "            request_lines = [\n"
-    "                \"GET %s HTTP/1.1\" % self.path,\n"
-    "                \"Host: 127.0.0.1:6969\",\n"
-    "                \"Connection: Upgrade\",\n"
-    "                \"Upgrade: websocket\",\n"
-    "                \"Sec-WebSocket-Key: %s\" % key,\n"
-    "                \"Sec-WebSocket-Version: %s\" % version,\n"
-    "            ]\n"
-    "            for header in (\"Sec-WebSocket-Protocol\", \"Sec-WebSocket-Extensions\", \"Origin\", \"User-Agent\"):\n"
-    "                value = self.headers.get(header)\n"
-    "                if value:\n"
-    "                    request_lines.append(\"%s: %s\" % (header, value))\n"
-    "            upstream = socket.create_connection((\"127.0.0.1\", 6969), timeout=12)\n"
-    "            request = \"\\r\\n\".join(request_lines) + \"\\r\\n\\r\\n\"\n"
-    "            upstream.sendall(request.encode(\"latin-1\"))\n"
-    "            handshake = bytearray()\n"
-    "            while not handshake.endswith(b\"\\r\\n\\r\\n\"):\n"
-    "                part = upstream.recv(1)\n"
-    "                if not part:\n"
-    "                    raise ConnectionError(\"native Anisette server closed during WebSocket handshake\")\n"
-    "                handshake.extend(part)\n"
-    "                if len(handshake) > 65536:\n"
-    "                    raise ConnectionError(\"native Anisette WebSocket handshake headers too large\")\n"
-    "            self.connection.sendall(handshake)\n"
-    "            response_sent = True\n"
-    "            self.close_connection = True\n"
-    "            status_line = bytes(handshake).split(b\"\\r\\n\", 1)[0]\n"
-    "            if b\" 101 \" not in status_line:\n"
-    "                # Relay an HTTP error response body, then close the client connection.\n"
-    "                upstream.settimeout(2)\n"
-    "                while True:\n"
-    "                    try:\n"
-    "                        chunk = upstream.recv(65536)\n"
-    "                    except socket.timeout:\n"
-    "                        break\n"
-    "                    if not chunk:\n"
-    "                        break\n"
-    "                    self.connection.sendall(chunk)\n"
-    "                return\n"
-    "            upstream.settimeout(None)\n"
-    "            self.connection.settimeout(None)\n"
-    "            # A WebSocket is a bidirectional, long-lived stream. Relay bytes\n"
-    "            # unchanged so masking, control frames and session state stay intact.\n"
-    "            while True:\n"
-    "                readable, _, _ = select.select([self.connection, upstream], [], [], 300)\n"
-    "                if not readable:\n"
-    "                    break\n"
-    "                for source_socket in readable:\n"
-    "                    chunk = source_socket.recv(65536)\n"
-    "                    if not chunk:\n"
-    "                        return\n"
-    "                    target_socket = upstream if source_socket is self.connection else self.connection\n"
-    "                    target_socket.sendall(chunk)\n"
-    "        except Exception as exc:\n"
-    "            if not response_sent:\n"
-    "                return self._json({\"error\": \"local provisioning WebSocket unavailable\", \"detail\": str(exc)}, 502)\n"
-    "            log(\"provisioning WebSocket relay closed: %s\" % exc)\n"
-    "        finally:\n"
-    "            if upstream is not None:\n"
-    "                try:\n"
-    "                    upstream.close()\n"
-    "                except Exception:\n"
-    "                    pass\n"
-    "\n"
-    "    def do_GET(self):\n"
-    "        if self.path.split(\"?\", 1)[0] == \"/v3/provisioning_session\" and self.headers.get(\"Upgrade\", \"\").lower() == \"websocket\":\n"
-    "            return self._proxy_local_provisioning_websocket()\n"
-    "        self._handle(\"GET\")\n"
-)
+websocket_anchor = '    def do_GET(self):\n        self._handle("GET")\n'
+websocket_methods = r'''    def _proxy_upstream_provisioning_websocket(self):
+        upstream = None
+        response_sent = False
+        upstream_name = "unknown"
+        try:
+            key = self.headers.get("Sec-WebSocket-Key", "").strip()
+            version = self.headers.get("Sec-WebSocket-Version", "13").strip()
+            if not key:
+                return self._json({"error": "missing Sec-WebSocket-Key"}, 400)
+            with LOCK:
+                if not REG.current_url:
+                    REG.refresh_servers()
+                    pick_best_locked(time.time(), "websocket")
+                base_url = REG.current_url
+                upstream_name = REG.current
+            if not base_url:
+                raise RuntimeError("no Anisette upstream is currently selected")
+            parsed = urllib.parse.urlsplit(base_url)
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                raise RuntimeError("invalid selected Anisette upstream URL")
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+            host_header = parsed.hostname
+            if parsed.port:
+                host_header = "%s:%d" % (parsed.hostname, parsed.port)
+            request_path = (parsed.path.rstrip("/") + self.path) or self.path
+            raw_socket = socket.create_connection((parsed.hostname, port), timeout=12)
+            if parsed.scheme == "https":
+                upstream = SSL_CTX.wrap_socket(raw_socket, server_hostname=parsed.hostname)
+            else:
+                upstream = raw_socket
+            request_lines = [
+                "GET %s HTTP/1.1" % request_path,
+                "Host: %s" % host_header,
+                "Connection: Upgrade",
+                "Upgrade: websocket",
+                "Sec-WebSocket-Key: %s" % key,
+                "Sec-WebSocket-Version: %s" % version,
+            ]
+            for header in (
+                "Sec-WebSocket-Protocol", "Sec-WebSocket-Extensions",
+                "Origin", "User-Agent", "Authorization", "Cookie",
+                "Accept", "Accept-Language", "Cache-Control", "Pragma"
+            ):
+                value = self.headers.get(header)
+                if value:
+                    request_lines.append("%s: %s" % (header, value))
+            upstream.sendall(("\r\n".join(request_lines) + "\r\n\r\n").encode("latin-1"))
+            handshake = bytearray()
+            while not handshake.endswith(b"\r\n\r\n"):
+                part = upstream.recv(1)
+                if not part:
+                    raise ConnectionError("selected Anisette backend closed during WebSocket handshake")
+                handshake.extend(part)
+                if len(handshake) > 65536:
+                    raise ConnectionError("upstream WebSocket handshake headers too large")
+            self.connection.sendall(handshake)
+            response_sent = True
+            self.close_connection = True
+            status_line = bytes(handshake).split(b"\r\n", 1)[0]
+            if b" 101 " not in status_line:
+                upstream.settimeout(2)
+                while True:
+                    try:
+                        chunk = upstream.recv(65536)
+                    except socket.timeout:
+                        break
+                    if not chunk:
+                        break
+                    self.connection.sendall(chunk)
+                log("provisioning WebSocket rejected by upstream %s: %s" %
+                    (upstream_name, status_line.decode("latin-1", "replace")))
+                return
+            upstream.settimeout(None)
+            self.connection.settimeout(None)
+            log("provisioning WebSocket connected to selected upstream %s" % upstream_name)
+            while True:
+                readable, _, _ = select.select([self.connection, upstream], [], [], 300)
+                if not readable:
+                    break
+                for source_socket in readable:
+                    chunk = source_socket.recv(65536)
+                    if not chunk:
+                        return
+                    target_socket = upstream if source_socket is self.connection else self.connection
+                    target_socket.sendall(chunk)
+        except Exception as exc:
+            if not response_sent:
+                return self._json(
+                    {"error": "upstream provisioning WebSocket unavailable",
+                     "detail": str(exc), "upstream": upstream_name}, 502
+                )
+            log("provisioning WebSocket relay to %s closed: %s" % (upstream_name, exc))
+        finally:
+            if upstream is not None:
+                try:
+                    upstream.close()
+                except Exception:
+                    pass
+
+    def do_GET(self):
+        if self.path.split("?", 1)[0] == "/v3/provisioning_session" and self.headers.get("Upgrade", "").lower() == "websocket":
+            return self._proxy_upstream_provisioning_websocket()
+        self._handle("GET")
+'''
+
 if websocket_methods not in source:
     if source.count(websocket_anchor) != 1:
         raise SystemExit("Expected upstream GET handler marker exactly once; upstream changed")
