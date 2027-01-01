@@ -14,7 +14,7 @@ permissions:
 
 env:
   IMAGE: ghcr.io/yoyomax80400/ha-altserver-haos
-  ADDON_VERSION: "0.2.7"
+  ADDON_VERSION: "0.2.8"
 
 jobs:
   build:
