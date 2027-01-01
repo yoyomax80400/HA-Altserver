@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+- Relaye le WebSocket SideStore `/v3/provisioning_session` vers le serveur Anisette v3 natif du conteneur (`127.0.0.1:6969`) pour permettre le provisionnement ADI.
+- Conserve le proxy multi-backend pour les requêtes Anisette HTTP classiques et le catalogue SideStore privé.
+
 ## 0.2.6
 - Donne la priorité au backend Anisette `npeg` (nythepegasus / Mac ADI), signalé fonctionnel dans un contournement SideStore 0.7.0, et rétrograde `sidestore-new` après les erreurs ADI `-45061`.
 - Conserve les autres backends comme solutions de repli.
