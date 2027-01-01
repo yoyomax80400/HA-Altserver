@@ -45,8 +45,11 @@ jobs:
             exit 1
           fi
 
-      - name: Expose the Anisette API on LAN and protect admin routes
+      - name: Patch Anisette API and SideStore WebSocket routing
         run: python altserver/patch-upstream.py upstream/scripts/anisette_proxy.py
+
+      - name: Validate generated upstream proxy syntax
+        run: python -m py_compile upstream/scripts/anisette_proxy.py
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
