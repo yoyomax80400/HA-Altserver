@@ -1,6 +1,6 @@
 # Documentation AltServer — add-on Home Assistant
 
-Version documentée : 0.2.6.
+Version documentée : 0.2.7.
 
 ## Configuration
 
@@ -68,3 +68,7 @@ Le proxy expose `GET /sidestore-servers.json` sur le port LAN 6970. Cette route 
 
 ## Backend Anisette sélectionné par défaut
 À partir de la version 0.2.6, le proxy donne la priorité au backend `npeg` (nythepegasus / Mac ADI) plutôt qu'à `sidestore-new`, signalé par SideStore 0.7.0 avec l'erreur ADI `-45061 no usable account in emulator ADIB bundle`. Les autres serveurs amont restent disponibles comme solutions de repli.
+
+
+## Provisionnement SideStore via WebSocket
+Depuis la version 0.2.7, la route `GET /v3/provisioning_session` avec `Upgrade: websocket` est relayée vers le serveur Anisette v3 natif du conteneur sur `127.0.0.1:6969`. Les autres routes Anisette restent servies par le proxy multi-backend sur le port 6970. Cette séparation permet au serveur natif de gérer la session ADI persistante que SideStore crée lors de son premier provisionnement.
